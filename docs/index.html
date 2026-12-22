@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HotAPI Examples — Multimodal AI Video &amp; Image API Starter &amp; Cost Estimator</title>
+  <meta name="description" content="Official runnable examples, live model pricing specs, interactive cost estimator, and SDK/CLI/n8n/Make quickstarts for HotAPI — unified video, image, audio, and chat AI API." />
+  <link rel="canonical" href="https://dikese411980.github.io/hotapi-examples/" />
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #12161c;
+      --surface-2: #181d25;
+      --border: #252c38;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --accent: #ff4d2e;
+      --accent-soft: rgba(255, 77, 46, 0.14);
+      --green: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; }
+    a { color: #ff7b61; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid var(--border); background: rgba(11, 13, 16, 0.9); position: sticky; top: 0; backdrop-filter: blur(8px); z-index: 10; }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); font-size: 16px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: 1px solid transparent; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #e84326; text-decoration: none; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: #3a4455; text-decoration: none; }
+    .hero { padding: 64px 0 40px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: #ff8c76; border: 1px solid rgba(255, 77, 46, 0.35); margin-bottom: 16px; }
+    h1 { font-size: clamp(28px, 4.5vw, 44px); line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.02em; }
+    .hero p { color: var(--muted); font-size: 17px; max-width: 720px; margin: 0 0 26px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 34px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .stat strong { display: block; font-size: 20px; margin-bottom: 4px; }
+    .stat span { font-size: 13px; color: var(--muted); }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 24px; margin: 0 0 8px; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); margin: 0 0 20px; font-size: 15px; }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    code { font-family: var(--mono); background: var(--surface-2); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; color: #f3f6fb; }
+    .calc-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+    @media (max-width: 720px) { .calc-grid { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .field select, .field input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; font-family: var(--sans); }
+    .calc-out { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: center; }
+    .price-big { font-size: 38px; font-weight: 700; color: #fff; letter-spacing: -0.02em; }
+    .price-meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn { padding: 8px 14px; border-radius: 8px; background: var(--surface); color: var(--muted); border: 1px solid var(--border); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--accent-soft); color: #ff8c76; border-color: rgba(255, 77, 46, 0.5); }
+    .code-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .code-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 12px; color: var(--muted); font-family: var(--mono); }
+    pre { margin: 0; padding: 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; color: #e6ebf2; }
+    .copy-btn { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+    .copy-btn:hover { border-color: #4b5563; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
+    .foot-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://hotapi.ai"><span class="brand-dot"></span>HotAPI Examples</a>
+      <nav class="nav-links">
+        <a href="#pricing">Pricing Specs</a>
+        <a href="#estimator">Cost Estimator</a>
+        <a href="#quickstart">Quickstarts</a>
+        <a href="https://hotapi.ai/en/docs/getting-started">API Docs</a>
+        <a href="https://hotapi.ai/en/models">Models</a>
+        <a href="https://hotapi.ai/en/alternatives">Compare</a>
+        <a class="btn btn-primary" href="https://hotapi.ai/dashboard/api-keys">Get API Key</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top:none;">
+      <span class="badge">Live API Reference · 1,000 credits = $1.00</span>
+      <h1>Unified Multimodal AI Video &amp; Image API — Examples &amp; Pricing Estimator</h1>
+      <p>
+        Runnable starter hub for <a href="https://hotapi.ai">HotAPI</a> covering asynchronous video generation
+        (Seedance 2.6, Wan 2.7, Wan 3.0, MiniMax H3), image generation and editing (Seedream 5.5),
+        signed HMAC webhooks, and pay-as-you-go billing with automatic refunds on failed tasks.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://hotapi.ai/en/docs/getting-started">Read Getting Started Docs</a>
+        <a class="btn btn-secondary" href="https://hotapi.ai/en/pricing">Full Pricing Page</a>
+        <a class="btn btn-secondary" href="https://github.com/Dikese411980/hotapi-examples">GitHub Repository</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>1 REST API</strong><span>Single Bearer key across video, image, audio, and chat</span></div>
+        <div class="stat"><strong>$0.035 / img</strong><span>Seedream 5.5 1.5K text-to-image (flat per image)</span></div>
+        <div class="stat"><strong>$0.02 / sec</strong><span>MiniMax H3 480p video (up to 4K supported)</span></div>
+        <div class="stat"><strong>100% Refund</strong><span>Automatic credit refund on failed or rejected tasks</span></div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Live Model Pricing &amp; Specs</h2>
+      <p class="sub">Snapshot pulled directly from <code>GET https://api.hotapi.ai/v1/models</code> on 2026-12-22. Credits never expire (1,000 credits = $1.00 USD).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model Family</th>
+              <th>Modality</th>
+              <th>Endpoint ID</th>
+              <th>Rates (USD)</th>
+              <th>Min Charge</th>
+              <th>Docs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://hotapi.ai/en/models/seedance-2.6-spicy">Seedance 2.6</a></td>
+              <td>Video (T2V / I2V)</td>
+              <td><code>seedance-2.6-spicy/text-to-video</code></td>
+              <td>720p $0.51/s · 1080p $1.25/s · 4K $2.03/s</td>
+              <td>$2.04 (4s 720p)</td>
+              <td><a href="https://hotapi.ai/en/models/seedance-2.6-spicy">Model page</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://hotapi.ai/en/models/seedance-2.5-spicy">Seedance 2.5</a></td>
+              <td>Video (T2V / R2V)</td>
+              <td><code>seedance-2.5-spicy/text-to-video</code></td>
+              <td>Draft 480p → Finalize 1080p workflow</td>
+              <td>Variable</td>
+              <td><a href="https://hotapi.ai/en/models/seedance-2.5-spicy">Model page</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://hotapi.ai/en/models/wan-2.7-spicy">Wan 2.7</a></td>
+              <td>Video</td>
+              <td><code>wan-2.7-spicy</code></td>
+              <td>720p $0.26/s · 1080p $0.40/s</td>
+              <td>$0.52</td>
+              <td><a href="https://hotapi.ai/en/models/wan-2.7-spicy">Model page</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://hotapi.ai/en/models/w3.0-spicy">Wan 3.0</a></td>
+              <td>Video (T2V / I2V)</td>
+              <td><code>w3.0-spicy/text-to-video</code></td>
+              <td>See live catalog rates</td>
+              <td>Live API</td>
+              <td><a href="https://hotapi.ai/en/models/w3.0-spicy">Model page</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://hotapi.ai/en/models/minimax-h3-spicy">MiniMax H3</a></td>
+              <td>Video</td>
+              <td><code>minimax-h3-spicy</code></td>
+              <td>480p $0.02/s · 768p $0.03/s · 1080p $0.04/s · 2K $0.05/s · 4K $0.10/s</td>
+              <td>$0.10</td>
+              <td><a href="https://hotapi.ai/en/models/minimax-h3-spicy">Model page</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://hotapi.ai/en/models/seedream-5.5-spicy">Seedream 5.5</a></td>
+              <td>Image (T2I)</td>
+              <td><code>seedream-5.5-spicy/text-to-image</code></td>
+              <td>1.5K $0.035 · 2K $0.06 · 4K $0.13 / image</td>
+              <td>$0.035</td>
+              <td><a href="https://hotapi.ai/en/models/seedream-5.5-spicy">Model page</a></td>
+            </tr>
+            <tr>
+              <td><a href="https://hotapi.ai/en/models/seedream-5.5-spicy">Seedream 5.5 Edit</a></td>
+              <td>Image Edit</td>
+              <td><code>seedream-5.5-spicy/image-edit</code></td>
+              <td>Base + $0.014 / input image</td>
+              <td>$0.035</td>
+              <td><a href="https://hotapi.ai/en/models/seedream-5.5-spicy">Model page</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="estimator">
+      <h2>Interactive Cost Estimator</h2>
+      <p class="sub">Estimate per-run and batch costs using verified <code>/v1/models</code> unit rates.</p>
+      <div class="calc-grid">
+        <div>
+          <div class="field">
+            <label for="calc-model">Model</label>
+            <select id="calc-model">
+              <option value="seedance26">Seedance 2.6 (Text-to-Video / Image-to-Video)</option>
+              <option value="wan27">Wan 2.7 (Video)</option>
+              <option value="minimaxh3">MiniMax H3 (Video)</option>
+              <option value="seedream55">Seedream 5.5 (Text-to-Image)</option>
+              <option value="seedream55edit">Seedream 5.5 Edit (1 input image)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="calc-res">Resolution Tier</label>
+            <select id="calc-res"></select>
+          </div>
+          <div class="field">
+            <label for="calc-qty" id="calc-qty-label">Duration (seconds per video)</label>
+            <input id="calc-qty" type="number" min="1" max="30" value="5" />
+          </div>
+          <div class="field">
+            <label for="calc-runs">Batch Runs (e.g., storyboard shots or daily renders)</label>
+            <input id="calc-runs" type="number" min="1" max="10000" value="10" />
+          </div>
+        </div>
+        <div class="calc-out">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px;">Estimated Batch Total</div>
+          <div class="price-big" id="calc-total">$25.50</div>
+          <div class="price-meta" id="calc-credits">25,500 credits</div>
+          <div class="price-meta" id="calc-unit" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">$2.55 per run · minimum charge $2.04</div>
+          <div style="margin-top:16px;">
+            <a class="btn btn-primary" href="https://hotapi.ai/en/pricing">View Volume Bonuses</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>Quickstart Snippets</h2>
+      <p class="sub">Copy-paste integration examples for server-side apps, automation pipelines, and coding agents.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="curl">cURL</button>
+        <button class="tab-btn" data-tab="ts">TypeScript SDK</button>
+        <button class="tab-btn" data-tab="py">Python SDK</button>
+        <button class="tab-btn" data-tab="n8n">n8n Node</button>
+        <button class="tab-btn" data-tab="make">Make.com App</button>
+      </div>
+      <div class="code-card">
+        <div class="code-head">
+          <span id="code-title">curl · seedream-5.5-spicy/text-to-image</span>
+          <button class="copy-btn" id="copy-btn">Copy</button>
+        </div>
+        <pre id="code-body"></pre>
+      </div>
+    </section>
+
+    <section id="resources">
+      <h2>Official Developer Ecosystem</h2>
+      <p class="sub">Explore full documentation, provider comparisons, and pre-built integrations.</p>
+      <div class="cards">
+        <div class="card">
+          <h3>Getting Started &amp; API Reference</h3>
+          <p>Authentication, async task polling, idempotency keys, and HMAC webhook verification.</p>
+          <a href="https://hotapi.ai/en/docs/getting-started">Open docs →</a>
+        </div>
+        <div class="card">
+          <h3>Provider Comparisons</h3>
+          <p>Compare HotAPI model catalog, pay-as-you-go billing, and API ergonomics against alternatives.</p>
+          <a href="https://hotapi.ai/en/alternatives">Compare providers →</a>
+        </div>
+        <div class="card">
+          <h3>Full Model Catalog</h3>
+          <p>Browse 95+ image, video, audio, and OpenAI-compatible chat endpoints via one API key.</p>
+          <a href="https://hotapi.ai/en/models">Browse models →</a>
+        </div>
+        <div class="card">
+          <h3>Agent &amp; Automation Tools</h3>
+          <p>Official TypeScript SDK, Python SDK, CLI, remote MCP server, n8n node, and Make.com app.</p>
+          <a href="https://www.make.com/en/hq/app-invitation/b61af02373c687b4584710c49ecb61d4">Install on Make.com →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>Built from live <code>api.hotapi.ai/v1/models</code> pricing. All API keys should be kept server-side.</div>
+    <div class="foot-links">
+      <a href="https://hotapi.ai">HotAPI Home</a>
+      <a href="https://hotapi.ai/en/docs/getting-started">Docs</a>
+      <a href="https://hotapi.ai/en/pricing">Pricing</a>
+      <a href="https://hotapi.ai/en/models">Models</a>
+      <a href="https://hotapi.ai/en/alternatives">Alternatives</a>
+      <a href="https://api.hotapi.ai/docs">OpenAPI Explorer</a>
+      <a href="https://github.com/Dikese411980/hotapi-examples">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    const MODELS = {
+      seedance26: {
+        kind: "video",
+        min: 2.04,
+        rates: { "720p": 0.51, "1080p": 1.25, "4K": 2.03 }
+      },
+      wan27: {
+        kind: "video",
+        min: 0.52,
+        rates: { "720p": 0.26, "1080p": 0.40 }
+      },
+      minimaxh3: {
+        kind: "video",
+        min: 0.10,
+        rates: { "480p": 0.02, "768p": 0.03, "1080p": 0.04, "2K": 0.05, "4K": 0.10 }
+      },
+      seedream55: {
+        kind: "image",
+        min: 0.035,
+        rates: { "1.5K": 0.035, "2K": 0.06, "4K": 0.13 }
+      },
+      seedream55edit: {
+        kind: "image",
+        min: 0.049,
+        rates: { "1.5K (+1 input img)": 0.049, "2K (+1 input img)": 0.074, "4K (+1 input img)": 0.144 }
+      }
+    };
+
+    const elModel = document.getElementById("calc-model");
+    const elRes = document.getElementById("calc-res");
+    const elQty = document.getElementById("calc-qty");
+    const elQtyLabel = document.getElementById("calc-qty-label");
+    const elRuns = document.getElementById("calc-runs");
+    const elTotal = document.getElementById("calc-total");
+    const elCredits = document.getElementById("calc-credits");
+    const elUnit = document.getElementById("calc-unit");
+
+    function populateRes() {
+      const m = MODELS[elModel.value];
+      elRes.innerHTML = "";
+      Object.keys(m.rates).forEach((k) => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = `${k} — $${m.rates[k].toFixed(m.rates[k] < 0.05 ? 3 : 2)}${m.kind === "video" ? "/s" : "/img"}`;
+        elRes.appendChild(opt);
+      });
+      if (m.kind === "video") {
+        elQtyLabel.textContent = "Duration (seconds per video)";
+        elQty.value = elModel.value === "seedance26" ? "4" : "5";
+      } else {
+        elQtyLabel.textContent = "Images per run";
+        elQty.value = "1";
+      }
+      updateCalc();
+    }
+
+    function updateCalc() {
+      const m = MODELS[elModel.value];
+      const rate = m.rates[elRes.value] || 0;
+      const qty = Math.max(1, Number(elQty.value) || 1);
+      const runs = Math.max(1, Number(elRuns.value) || 1);
+      const perRun = Math.max(m.min, rate * qty);
+      const total = perRun * runs;
+      const credits = Math.round(total * 1000);
+      elTotal.textContent = `$${total.toFixed(2)}`;
+      elCredits.textContent = `${credits.toLocaleString()} credits`;
+      elUnit.textContent = `$${perRun.toFixed(perRun < 0.1 ? 3 : 2)} per run · minimum charge $${m.min.toFixed(m.min < 0.1 ? 3 : 2)}`;
+    }
+
+    elModel.addEventListener("change", populateRes);
+    elRes.addEventListener("change", updateCalc);
+    elQty.addEventListener("input", updateCalc);
+    elRuns.addEventListener("input", updateCalc);
+    populateRes();
+
+    const SNIPPETS = {
+      curl: {
+        title: "curl · POST /v1/seedance-2.6-spicy/text-to-video",
+        code: `curl -X POST https://api.hotapi.ai/v1/seedance-2.6-spicy/text-to-video \\
+  -H "Authorization: Bearer $HOTAPI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "prompt": "a coastal boardwalk at dusk, smooth dolly shot",
+    "duration_seconds": 5,
+    "resolution": "720p",
+    "ratio": "16:9",
+    "generate_audio": true
+  }'
+
+# Poll returned task id:
+curl -H "Authorization: Bearer $HOTAPI_API_KEY" \\
+  https://api.hotapi.ai/v1/tasks/task_YOUR_ID`
+      },
+      ts: {
+        title: "typescript · npm install hotapi-sdk",
+        code: `import { HotAPI, getTaskUrl } from "hotapi-sdk";
+
+const client = new HotAPI(); // reads HOTAPI_API_KEY
+
+const queued = await client.generate("seedance-2.5-spicy/text-to-video", {
+  prompt: "A paper boat drifts down a rain-soaked street at dusk",
+  duration_seconds: 4,
+  resolution: "480p",
+  ratio: "16:9",
+  generate_audio: true,
+});
+
+const task = await client.tasks.wait(queued.id, { pollIntervalMs: 5_000 });
+console.log("Output URL:", getTaskUrl(task));`
+      },
+      py: {
+        title: "python · pip install hotapi",
+        code: `from hotapi import HotAPI
+
+with HotAPI() as client:  # reads HOTAPI_API_KEY
+    queued = client.generate(
+        "seedance-2.5-spicy/text-to-video",
+        {
+            "prompt": "A paper boat drifts down a rain-soaked street at dusk",
+            "duration_seconds": 4,
+            "resolution": "480p",
+            "ratio": "16:9",
+            "generate_audio": True,
+        },
+    )
+    task = client.tasks.wait(queued.id, poll_interval=5)
+    print("Output URL:", task.url)`
+      },
+      n8n: {
+        title: "n8n · npm community node",
+        code: `# Install in n8n Settings → Community Nodes:
+n8n-nodes-hotapi
+
+# npm package:
+https://www.npmjs.com/package/n8n-nodes-hotapi
+
+# Configure credentials with your HotAPI API key (hk_live_...).`
+      },
+      make: {
+        title: "make.com · official custom app (unlisted invite)",
+        code: `# Install HotAPI on Make.com (6 modules: List Models, Get Balance,
+# Seedance 2.6 Video, Seedream 5.5 Image, Get Task Status, Make an API Call):
+https://www.make.com/en/hq/app-invitation/b61af02373c687b4584710c49ecb61d4`
+      }
+    };
+
+    const elTitle = document.getElementById("code-title");
+    const elBody = document.getElementById("code-body");
+    const elCopy = document.getElementById("copy-btn");
+
+    function setTab(key) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === key));
+      elTitle.textContent = SNIPPETS[key].title;
+      elBody.textContent = SNIPPETS[key].code;
+    }
+    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    elCopy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(elBody.textContent);
+        elCopy.textContent = "Copied";
+        setTimeout(() => (elCopy.textContent = "Copy"), 1500);
+      } catch {}
+    });
+    setTab("curl");
+  </script>
+</body>
+</html>
