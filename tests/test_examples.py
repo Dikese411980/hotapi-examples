@@ -135,12 +135,26 @@ def run(script: Path, args: list[str], api, cwd: Path, **env: str) -> subprocess
 
 
 GENERATE = [
-    (PY / "seedance_2_5_text_to_video.py", "/v1/seedance-2.5-spicy/text-to-video", False),
-    (PY / "seedance_2_5_reference_to_video.py", "/v1/seedance-2.5-spicy/reference-to-video", True),
-    (PY / "wan_3_0_text_to_video.py", "/v1/w3.0-spicy/text-to-video", False),
-    (TS / "seedance-2-5-text-to-video.ts", "/v1/seedance-2.5-spicy/text-to-video", False),
-    (TS / "seedance-2-5-reference-to-video.ts", "/v1/seedance-2.5-spicy/reference-to-video", True),
-    (TS / "wan-3-0-text-to-video.ts", "/v1/w3.0-spicy/text-to-video", False),
+    (PY / "seedance_2_6_text_to_video.py", "/v1/seedance-2.6-spicy/text-to-video", [], ".mp4"),
+    (PY / "seedance_2_6_flash_text_to_video.py", "/v1/seedance-2.6-flash-spicy/text-to-video", [], ".mp4"),
+    (PY / "seedance_2_5_text_to_video.py", "/v1/seedance-2.5-spicy/text-to-video", [], ".mp4"),
+    (PY / "seedance_2_5_reference_to_video.py", "/v1/seedance-2.5-spicy/reference-to-video", ["ref.png", "https://example.com/b.png"], ".mp4"),
+    (PY / "wan_3_0_text_to_video.py", "/v1/w3.0-spicy/text-to-video", [], ".mp4"),
+    (PY / "happywan_unrestricted_text_to_video.py", "/v1/happywan-unrestricted-spicy/text-to-video", [], ".mp4"),
+    (PY / "minimax_h3_recast.py", "/v1/minimax-h3-recast-spicy", ["https://example.com/v.mp4", "ref.png"], ".mp4"),
+    (PY / "seedream_5_5_text_to_image.py", "/v1/seedream-5.5-spicy/text-to-image", [], ".png"),
+    (PY / "qwen_image_3_0_text_to_image.py", "/v1/qwen-image-3.0-spicy/text-to-image", [], ".png"),
+    (PY / "flashvsr_upscale.py", "/v1/flashvsr-spicy", ["https://example.com/v.mp4"], ".mp4"),
+    (TS / "seedance-2-6-text-to-video.ts", "/v1/seedance-2.6-spicy/text-to-video", [], ".mp4"),
+    (TS / "seedance-2-6-flash-text-to-video.ts", "/v1/seedance-2.6-flash-spicy/text-to-video", [], ".mp4"),
+    (TS / "seedance-2-5-text-to-video.ts", "/v1/seedance-2.5-spicy/text-to-video", [], ".mp4"),
+    (TS / "seedance-2-5-reference-to-video.ts", "/v1/seedance-2.5-spicy/reference-to-video", ["ref.png", "https://example.com/b.png"], ".mp4"),
+    (TS / "wan-3-0-text-to-video.ts", "/v1/w3.0-spicy/text-to-video", [], ".mp4"),
+    (TS / "happywan-unrestricted-text-to-video.ts", "/v1/happywan-unrestricted-spicy/text-to-video", [], ".mp4"),
+    (TS / "minimax-h3-recast.ts", "/v1/minimax-h3-recast-spicy", ["https://example.com/v.mp4", "ref.png"], ".mp4"),
+    (TS / "seedream-5-5-text-to-image.ts", "/v1/seedream-5.5-spicy/text-to-image", [], ".png"),
+    (TS / "qwen-image-3-0-text-to-image.ts", "/v1/qwen-image-3.0-spicy/text-to-image", [], ".png"),
+    (TS / "flashvsr-upscale.ts", "/v1/flashvsr-spicy", ["https://example.com/v.mp4"], ".mp4"),
 ]
 SERVERS = [PY / "webhook_server.py", TS / "webhook-server.ts"]
 
@@ -150,32 +164,35 @@ def test_every_example_is_covered() -> None:
     assert found == {case[0] for case in GENERATE} | set(SERVERS)
 
 
-@pytest.mark.parametrize(("script", "path", "needs_image"), GENERATE, ids=lambda v: getattr(v, "name", None))
-def test_generate(script: Path, path: str, needs_image: bool, api, tmp_path: Path) -> None:
+@pytest.mark.parametrize(("script", "path", "args", "ext"), GENERATE, ids=lambda v: getattr(v, "name", None))
+def test_generate(script: Path, path: str, args: list[str], ext: str, api, tmp_path: Path) -> None:
     (tmp_path / "ref.png").write_bytes(b"png")
-    args = ["ref.png", "https://example.com/b.png"] if needs_image else []
     result = run(script, args, api, tmp_path, JOB_ID="job-1")
     assert result.returncode == 0, result.stdout + result.stderr
     [post] = api.posts
     assert (post["path"], post["errors"], post["key"]) == (path, [], "job-1")
-    if needs_image:
+    if "reference-to-video" in path:
         assert post["payload"]["reference_image_urls"] == [
             "https://uploads.example.com/ref.png",
             "https://example.com/b.png",
         ]
-    assert (tmp_path / f"{script.stem}.mp4").read_bytes() == VIDEO
+    if "minimax-h3-recast" in path:
+        assert post["payload"]["reference_image_urls"] == ["https://uploads.example.com/ref.png"]
+        assert post["payload"]["video_url"] == "https://example.com/v.mp4"
+    assert (tmp_path / f"{script.stem}{ext}").read_bytes() == VIDEO
 
 
 @pytest.mark.parametrize("script", [case[0] for case in GENERATE], ids=lambda s: s.name)
 def test_failed_task_exits_nonzero(script: Path, api, tmp_path: Path) -> None:
     api.final_status["value"] = "failed"
-    result = run(script, ["https://example.com/a.png"], api, tmp_path)
+    result = run(script, ["https://example.com/a.mp4", "https://example.com/a.png"], api, tmp_path)
     assert result.returncode == 1
     assert "mock failure" in result.stderr
     assert not list(tmp_path.glob("*.mp4"))
+    assert not list(tmp_path.glob("*.png"))
 
 
-@pytest.mark.parametrize("script", [GENERATE[2][0], GENERATE[5][0]], ids=lambda s: s.name)
+@pytest.mark.parametrize("script", [PY / "wan_3_0_text_to_video.py", TS / "wan-3-0-text-to-video.ts"], ids=lambda s: s.name)
 def test_wan_sends_webhook_url(script: Path, api, tmp_path: Path) -> None:
     result = run(script, [], api, tmp_path, HOTAPI_WEBHOOK_URL="https://example.com/hooks/hotapi")
     assert result.returncode == 0, result.stdout + result.stderr
